@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelEase - Your Tourism Companion</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background:green;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: black;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .tagline {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            border: none;
+            background: green;
+            color:golden;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .tab-btn:hover {
+            background: plum;
+            transform: translateY(-2px);
+        }
+
+        .tab-btn.active {
+            background: #9874bc;
+            box-shadow: 0 4px 15px rgba(118, 75, 162, 0.4);
+        }
+
+        .content-section {
+            display: none;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .search-bar input, .search-bar select {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .search-bar button {
+            padding: 12px 30px;
+            background: green;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .search-bar button:hover {
+            background: plum;
+        }
+
+        .accommodations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .accommodation-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+            cursor: pointer;
+        }
+
+        .accommodation-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3em;
+        }
+
+        .card-content {
+            padding: 20px;
+        }
+
+        .card-title {
+            font-size: 1.4em;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .card-location {
+            color: #666;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .card-price {
+            font-size: 1.3em;
+            color: #667eea;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .card-features {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 10px 0;
+        }
+
+        .feature-badge {
+            background: #f0f0f0;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.85em;
+            color: #666;
+        }
+
+        .book-btn {
+            width: 100%;
+            padding: 12px;
+            background: #764ba2;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+            transition: all 0.3s;
+        }
+
+        .book-btn:hover {
+            background: #5d3a7e;
+        }
+
+        #map {
+            width: 100%;
+            height: 500px;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+
+        .booking-form {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.3s;
+        }
+
+        .submit-btn:hover {
+            background: #5568d3;
+        }
+
+        .bookings-list {
+            margin-top: 20px;
+        }
+
+        .booking-item {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .booking-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .booking-id {
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .booking-status {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            background: #4caf50;
+            color: white;
+        }
+
+        .cancel-btn {
+            padding: 8px 16px;
+            background: #f44336;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .cancel-btn:hover {
+            background: #d32f2f;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .close-modal {
+            float: right;
+            font-size: 28px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .close-modal:hover {
+            color: #333;
+        }
+
+        .success-message {
+            background: #4caf50;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        .map-marker-info {
+            padding: 10px;
+        }
+
+        .map-marker-info h3 {
+            margin-bottom: 5px;
+            color: #667eea;
+        }
+
+        /* Culture Section Styles */
+        .culture-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .culture-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+        }
+
+        .culture-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .culture-icon {
+            font-size: 4em;
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .culture-details {
+            padding: 20px;
+        }
+
+        .culture-details h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .culture-details p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        /* Itinerary Planner Styles */
+        .itinerary-builder {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .trip-details {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .day-planner {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .day-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .day-title {
+            color: #667eea;
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+
+        .activity-list {
+            margin-top: 15px;
+        }
+
+        .activity-item {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .activity-time {
+            color: #764ba2;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .add-activity-btn {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .add-activity-btn:hover {
+            background: #5568d3;
+        }
+
+        .remove-activity-btn {
+            padding: 5px 10px;
+            background: #f44336;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            float: right;
+        }
+
+        .activity-form {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .activity-form.active {
+            display: block;
+        }
+
+        .activity-form input, .activity-form textarea {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+
+        .save-itinerary-btn {
+            width: 100%;
+            padding: 15px;
+            background: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 20px;
+        }
+
+        .save-itinerary-btn:hover {
+            background: #45a049;
+        }
+
+        .itinerary-summary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .summary-stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 10px;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        /* Mobile Responsive Styles */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            h2 {
+                font-size: 1.5em;
+            }
+
+            .tagline {
+                font-size: 1em;
+            }
+
+            header {
+                padding: 15px;
+            }
+
+            .nav-tabs {
+                gap: 8px;
+            }
+
+            .tab-btn {
+                padding: 10px 16px;
+                font-size: 14px;
+                flex: 1;
+                min-width: 45%;
+            }
+
+            .content-section {
+                padding: 20px 15px;
+            }
+
+            .search-bar {
+                flex-direction: column;
+            }
+
+            .search-bar input,
+            .search-bar select,
+            .search-bar button {
+                width: 100%;
+                min-width: 100%;
+            }
+
+            .accommodations-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .culture-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .card-title {
+                font-size: 1.2em;
+            }
+
+            .card-price {
+                font-size: 1.1em;
+            }
+
+            .card-features {
+                gap: 8px;
+            }
+
+            .feature-badge {
+                font-size: 0.8em;
+                padding: 4px 8px;
+            }
+
+            #map {
+                height: 400px;
+            }
+
+            .modal-content {
+                width: 95%;
+                padding: 20px;
+                margin: 10px;
+            }
+
+            .booking-form {
+                max-width: 100%;
+            }
+
+            .close-modal {
+                font-size: 24px;
+            }
+
+            .form-group input,
+            .form-group select,
+            .form-group textarea {
+                font-size: 16px; 
+            }
+
+            .booking-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .itinerary-builder {
+                max-width: 100%;
+            }
+
+            .day-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .day-title {
+                font-size: 1.1em;
+            }
+
+            .summary-stats {
+                gap: 10px;
+            }
+
+            .stat-item {
+                flex: 1;
+                min-width: 40%;
+            }
+
+            .stat-number {
+                font-size: 1.5em;
+            }
+
+            .stat-label {
+                font-size: 0.8em;
+            }
+
+            .remove-activity-btn {
+                float: none;
+                margin-top: 10px;
+                width: 100%;
+            }
+
+            .activity-form input,
+            .activity-form textarea {
+                font-size: 16px; 
+            }
+
+            .culture-icon {
+                font-size: 3em;
+                padding: 20px;
+            }
+
+            .culture-details h3 {
+                font-size: 1.1em;
+            }
+
+            .culture-details p {
+                font-size: 0.95em;
+            }
+        }
+
+        @media (max-width: 470px) {
+            h1 {
+                font-size: 1.5em;
+            }
+
+            .tab-btn {
+                font-size: 13px;
+                padding: 8px 12px;
+            }
+
+            .card-image {
+                height: 160px;
+                font-size: 2.5em;
+            }
+
+            .stat-item {
+                min-width: 45%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌍 TravelEase</h1>
+            <p class="tagline">Discover, Plan, Book, and Explore with Confidence</p>
+            <div class="nav-tabs">
+                <button class="tab-btn active" onclick="switchTab('home')">🏠 Home</button>
+                <button class="tab-btn" onclick="switchTab('accommodations')">🏨 Accommodations</button>
+                <button class="tab-btn" onclick="switchTab('culture')">🎭 Culture</button>
+                <button class="tab-btn" onclick="switchTab('itinerary')">📅 Trip Planner</button>
+                <button class="tab-btn" onclick="switchTab('map')">🗺️ Explore Map</button>
+                <button class="tab-btn" onclick="switchTab('bookings')">📋 My Bookings</button>
+            </div>
+        </header>
+
+        <!-- Homepage Section -->
+        <div id="home" class="content-section active">
+            <div style="text-align: center; padding: 40px 20px;">
+                <h1 style="font-size: 3em; color: black; margin-bottom: 20px;">Welcome to TravelEase</h1>
+                <p style="font-size: 1.3em; color: #666; max-width: 700px; margin: 0 auto 40px;">Your all-in-one tourism companion for discovering destinations, planning trips, and booking accommodations with ease.</p>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; margin: 50px 0;">
+                    <div style="background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                        <div style="font-size: 3em; margin-bottom: 15px;">🏨</div>
+                        <h3 style="color: #333; margin-bottom: 10px;">Find Accommodations</h3>
+                        <p style="color: #666;">Browse hotels, villas, apartments, and hostels with detailed info and pricing</p>
+                    </div>
+                    
+                    <div style="background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                        <div style="font-size: 3em; margin-bottom: 15px;">🎭</div>
+                        <h3 style="color: #333; margin-bottom: 10px;">Explore Culture</h3>
+                        <p style="color: #666;">Discover authentic local experiences, tours, and cultural activities</p>
+                    </div>
+                    
+                    <div style="background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                        <div style="font-size: 3em; margin-bottom: 15px;">📅</div>
+                        <h3 style="color: #333; margin-bottom: 10px;">Plan Your Trip</h3>
+                        <p style="color: #666;">Create day-by-day itineraries with custom activities and schedules</p>
+                    </div>
+                    
+                    <div style="background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                        <div style="font-size: 3em; margin-bottom: 15px;">🗺️</div>
+                        <h3 style="color: #333; margin-bottom: 10px;">Interactive Maps</h3>
+                        <p style="color: #666;">Navigate destinations with interactive maps and location markers</p>
+                    </div>
+                    
+                    <div style="background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                        <div style="font-size: 3em; margin-bottom: 15px;">💳</div>
+                        <h3 style="color: #333; margin-bottom: 10px;">Easy Booking</h3>
+                        <p style="color: #666;">Book accommodations instantly with our simple reservation system</p>
+                    </div>
+                    
+                    <div style="background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                        <div style="font-size: 3em; margin-bottom: 15px;">📋</div>
+                        <h3 style="color: #333; margin-bottom: 10px;">Manage Bookings</h3>
+                        <p style="color: #666;">View and manage all your reservations in one convenient place</p>
+                    </div>
+                </div>
+
+                <div style="margin-top: 50px;">
+                    <button onclick="switchTab('accommodations')" style="padding: 18px 50px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 50px; font-size: 1.2em; cursor: pointer; box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4); transition: transform 0.3s;" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform='translateY(0)'">
+                        Start Exploring →
+                    </button>
+                </div>
+
+                <div style="margin-top: 60px; padding: 40px; background: white; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                    <h2 style="color: #acaeb5; margin-bottom: 30px;">Why Choose TravelEase?</h2>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 30px; text-align: left;">
+                        <div>
+                            <h4 style="color: #333; margin-bottom: 10px;">✨ Complete Independence</h4>
+                            <p style="color: #666; font-size: 0.95em;">Plan and book without intermediaries - you're in full control</p>
+                        </div>
+                        <div>
+                            <h4 style="color: #333; margin-bottom: 10px;">🌐 Everything in One Place</h4>
+                            <p style="color: #666; font-size: 0.95em;">Accommodations, culture, maps, and itineraries all together</p>
+                        </div>
+                        <div>
+                            <h4 style="color: #333; margin-bottom: 10px;">💰 Transparent Pricing</h4>
+                            <p style="color: #666; font-size: 0.95em;">See real prices upfront with no hidden fees</p>
+                        </div>
+                        <div>
+                            <h4 style="color: #333; margin-bottom: 10px;">🎯 Personalized Experience</h4>
+                            <p style="color: #666; font-size: 0.95em;">Filter and customize every aspect of your journey</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Accommodations Section -->
+        <div id="accommodations" class="content-section">
+            <h2>Find Your Perfect Stay</h2>
+            <div class="search-bar">
+                <input type="text" id="searchLocation" placeholder="Where do you want to go?">
+                <select id="propertyType">
+                    <option value="">All Types</option>
+                    <option value="hotel">Hotel</option>
+                    <option value="apartment">Apartment</option>
+                    <option value="villa">Villa</option>
+                    <option value="hostel">Hostel</option>
+                </select>
+                <input type="number" id="maxPrice" placeholder="Max price per night">
+                <button onclick="searchAccommodations()">Search</button>
+            </div>
+            <div class="accommodations-grid" id="accommodationsGrid"></div>
+        </div>
+
+        <!-- Culture Section -->
+        <div id="culture-section" class="content-section">
+            <h2>🎭 Discover Local Culture & Experiences</h2>
+            <p style="margin-bottom: 20px; color: #666;">Immerse yourself in authentic cultural experiences</p>
+            <div class="culture-grid" id="cultureGrid"></div>
+        </div>
+
+        <!-- Itinerary Planner Section -->
+        <div id="itinerary-section" class="content-section">
+            <h2>📅 Plan Your Perfect Trip</h2>
+            <div class="itinerary-builder">
+                <div class="trip-details">
+                    <h3>Trip Details</h3>
+                    <div class="form-group">
+                        <label>Trip Name</label>
+                        <input type="text" id="tripName" placeholder="e.g., Kenya Safari Adventure">
+                    </div>
+                    <div class="form-group">
+                        <label>Start Date</label>
+                        <input type="date" id="tripStart">
+                    </div>
+                    <div class="form-group">
+                        <label>End Date</label>
+                        <input type="date" id="tripEnd">
+                    </div>
+                    <button class="submit-btn" onclick="generateItinerary()">Generate Itinerary</button>
+                </div>
+
+                <div id="itinerarySummary"></div>
+                <div id="itineraryDays"></div>
+                
+                <button class="save-itinerary-btn" onclick="saveItinerary()" style="display: none;" id="saveItineraryBtn">
+                    💾 Save Itinerary
+                </button>
+            </div>
+        </div>
+
+        <!-- Map Section -->
+        <div id="map-section" class="content-section">
+            <h2>Explore Locations</h2>
+            <p style="margin-bottom: 15px;">Click on markers to view accommodation details and get directions</p>
+            <div id="map"></div>
+        </div>
+
+        <!-- Bookings Section -->
+        <div id="bookings-section" class="content-section">
+            <h2>My Bookings</h2>
+            <div id="successMessage" class="success-message"></div>
+            <div class="bookings-list" id="bookingsList"></div>
+        </div>
+    </div>
+
+    <!-- Booking Modal -->
+    <div id="bookingModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <h2>Complete Your Booking</h2>
+            <form class="booking-form" id="bookingForm" onsubmit="submitBooking(event)">
+                <input type="hidden" id="selectedAccommodation">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="guestName" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="guestEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>Phone</label>
+                    <input type="tel" id="guestPhone" required>
+                </div>
+                <div class="form-group">
+                    <label>Check-in Date</label>
+                    <input type="date" id="checkIn" required>
+                </div>
+                <div class="form-group">
+                    <label>Check-out Date</label>
+                    <input type="date" id="checkOut" required>
+                </div>
+                <div class="form-group">
+                    <label>Number of Guests</label>
+                    <select id="numGuests" required>
+                        <option value="1">1 Guest</option>
+                        <option value="2">2 Guests</option>
+                        <option value="3">3 Guests</option>
+                        <option value="4">4 Guests</option>
+                        <option value="5+">5+ Guests</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Special Requests (Optional)</label>
+                    <textarea id="specialRequests"></textarea>
+                </div>
+                <button type="submit" class="submit-btn">Confirm Booking</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Sample accommodation data
+        const accommodations = [
+            {
+                id: 1,
+                name: "Oceanview Grand Hotel",
+                type: "hotel",
+                location: "Mombasa",
+                lat: -4.0435,
+                lng: 39.6682,
+                price: 120,
+                features: ["WiFi", "Pool", "Restaurant", "Beach Access"],
+                photo:" https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSZ6ouAxS9-hm6fZwqAzOv7RPYygoQQrHtheA&s"
+            },
+            {
+                id: 2,
+                name: "Safari Lodge Retreat",
+                type: "villa",
+                location: "Nairobi",
+                lat: -1.2921,
+                lng: 36.8219,
+                price: 200,
+                features: ["WiFi", "Safari Tours", "Spa", "Garden"],
+                photo:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRGx4MT1ijfE-ZzweIsxoKEWJ7P_xrNxTOLCA&s"
+            },
+            {
+                id: 3,
+                name: "Downtown Cozy Apartment",
+                type: "apartment",
+                location: "Nairobi",
+                lat: -1.2864,
+                lng: 36.8172,
+                price: 75,
+                features: ["WiFi", "Kitchen", "City View", "Parking"],
+                photo:"https://q-xx.bstatic.com/xdata/images/hotel/max1024x768/510529650.jpg?k=202b18d534998f4dc68563a263c569f00aec6886a73e909368dbd94a5de48f99&o=?s=375x210&ar=16x9"
+            },
+            {
+                id: 4,
+                name: "Backpackers Paradise Hostel",
+                type: "hostel",
+                location: "Kisumu",
+                lat: -0.0917,
+                lng: 34.7680,
+                price: 25,
+                features: ["WiFi", "Shared Kitchen", "Lounge", "Tours"],
+                photo:"https://cdn.prod.website-files.com/61a02f26d9a32356a476aae2/61aac6f74b3a851b9ec647d3_Diani%20pool.jpg"
+            },
+            {
+                id: 5,
+                name: "Luxury Beachfront Villa",
+                type: "villa",
+                location: "Diani Beach",
+                lat: -4.2989,
+                lng: 39.5792,
+                price: 350,
+                features: ["WiFi", "Private Pool", "Beach Access", "Chef"],
+                photo:"https://cf.bstatic.com/xdata/images/hotel/max1024x768/313493790.jpg?k=9c50c4150526046f3e54a201ad32dadbe911fb5de860f629784726011359e699&o=&hp=1"
+            },
+            {
+                id: 6,
+                name: "City Center Business Hotel",
+                type: "hotel",
+                location: "Nairobi",
+                lat: -1.2833,
+                lng: 36.8167,
+                price: 95,
+                features: ["WiFi", "Gym", "Conference Room", "Restaurant"],
+                photo:"https://images.trvl-media.com/lodging/107000000/106210000/106208400/106208318/ec836668_y.jpg"    
+            }
+        ];
+
+        // Cultural experiences data
+        const culturalExperiences = [
+            {
+                id: 1,
+                name: "Maasai Village Tour",
+                location: "Nairobi",
+                photo: "https://www.masaimara.travel/images/maasai-vilage-morans.jpg",
+                description: "Experience authentic Maasai culture, traditional dances, and learn about their fascinating customs and way of life.",
+                duration: "Half day",
+                price: 45
+            },
+            {
+                id: 2,
+                name: "Swahili Cooking Class",
+                location: "Mombasa",
+                photo: "https://unforgettablezanzibar.com/images/tours/cooking_class.jpeg",
+                description: "Learn to prepare traditional coastal dishes including pilau, biryani, and coconut-based curries with local chefs.",
+                duration: "3 hours",
+                price: 35
+            },
+            {
+                id: 3,
+                name: "Traditional Music & Dance",
+                location: "Kisumu",
+                photo: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRVmEl7DLYH3kZTq1S2GEgazBBpn7Y9sEvw8w&s",
+                description: "Participate in energetic traditional dances and drum circles led by local performers.",
+                duration: "2 hours",
+                price: 25
+            },
+            {
+                id: 4,
+                name: "Art Gallery Tour",
+                location: "Nairobi",
+                photo: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTg4-r4P05_kN96ZRzoNsnGdJMISiUiUlYuoA&s",
+                description: "Explore contemporary African art galleries and meet local artists showcasing their work.",
+                duration: "3 hours",
+                price: 30
+            },
+            {
+                id: 5,
+                name: "Coffee Plantation Tour",
+                location: "Central Kenya",
+                photo: "https://cdn.shopify.com/s/files/1/0551/0981/2291/files/Araku_Valley_Andhra_Pradesh_1024x1024.jpg?v=1713179654",
+                description: "Visit a working coffee farm, learn the process from bean to cup, and taste fresh Kenyan coffee.",
+                duration: "Full day",
+                price: 55
+            },
+            {
+                id: 6,
+                name: "Local Market Experience",
+                location: "Nairobi",
+                photo: "https://media.istockphoto.com/id/502221279/photo/ripe-fruits-stacked-at-a-local-market-in-nairobi.jpg?s=612x612&w=0&k=20&c=4OxO4DmCdYluY_VBTlaIfWp_gZeMjzaRrbPdD8_gEm0=",
+                description: "Navigate vibrant local markets with a guide, sample street food, and discover unique handicrafts.",
+                duration: "2 hours",
+                price: 20
+            }
+        ];
+
+        let bookings = [];
+        let itineraries = [];
+        let currentItinerary = null;
+        let map;
+        let markers = [];
+
+        // Initialize the app
+        function init() {
+            renderAccommodations(accommodations);
+            renderCulture();
+            loadBookings();
+            setMinDate();
+        }
+
+        // Set minimum date for check-in to today
+        function setMinDate() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('checkIn').min = today;
+            document.getElementById('checkOut').min = today;
+            document.getElementById('tripStart').min = today;
+            document.getElementById('tripEnd').min = today;
+        }
+
+        // Render accommodations
+        function renderAccommodations(data) {
+            const grid = document.getElementById('accommodationsGrid');
+            grid.innerHTML = '';
+            
+            data.forEach(acc => {
+                const card = document.createElement('div');
+                card.className = 'accommodation-card';
+                card.innerHTML = `
+                    <div class="card-image">
+                        <img src="${acc.photo}" alt="${acc.name}" style="width:100%; height:100%; object-fit: cover; border-radius: 12px 12px 0 0;">
+                        </div>
+                    <div class="card-content">
+                        <h3 class="card-title">${acc.name}</h3>
+                        <div class="card-location">📍 ${acc.location}</div>
+                        <div class="card-price">$${acc.price}/night</div>
+                        <div class="card-features">
+                            ${acc.features.map(f => `<span class="feature-badge">${f}</span>`).join('')}
+                        </div>
+                        <button class="book-btn" onclick="openBookingModal(${acc.id})">Book Now</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Render cultural experiences
+        function renderCulture() {
+            const grid = document.getElementById('cultureGrid');
+            grid.innerHTML = '';
+            
+            culturalExperiences.forEach(exp => {
+                const card = document.createElement('div');
+                card.className = 'culture-card';
+                card.innerHTML = `
+                    <div class="culture-icon">
+                     <img src="${exp.photo}" alt="${exp.name}" style="width:100%; height:100%; object-fit: cover; border-radius: 12px 12px 0 0;">
+                       </div>
+                    <div class="culture-details">
+                        <h3>${exp.name}</h3>
+                        <p><strong>📍 ${exp.location}</strong></p>
+                        <p>${exp.description}</p>
+                        <p style="margin-top: 10px;"><strong>⏱️ Duration:</strong> ${exp.duration}</p>
+                        <p><strong>💰 Price:</strong> $${exp.price} per person</p>
+                        <button class="book-btn" onclick="addToItinerary('${exp.name}', 'culture')">Add to Trip</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Generate itinerary based on trip dates
+        function generateItinerary() {
+            const tripName = document.getElementById('tripName').value;
+            const startDate = document.getElementById('tripStart').value;
+            const endDate = document.getElementById('tripEnd').value;
+
+            if (!tripName || !startDate || !endDate) {
+                alert('Please fill in all trip details');
+                return;
+            }
+
+            const start = new Date(startDate);
+            const end = new Date(endDate);
+            const days = Math.ceil((end - start) / (1000 * 60 * 60 * 24)) + 1;
+
+            if (days < 1) {
+                alert('End date must be after start date');
+                return;
+            }
+
+            currentItinerary = {
+                id: Date.now(),
+                name: tripName,
+                startDate: startDate,
+                endDate: endDate,
+                days: []
+            };
+
+            // Generate days
+            for (let i = 0; i < days; i++) {
+                const dayDate = new Date(start);
+                dayDate.setDate(dayDate.getDate() + i);
+                currentItinerary.days.push({
+                    dayNumber: i + 1,
+                    date: dayDate.toISOString().split('T')[0],
+                    activities: []
+                });
+            }
+
+            renderItinerary();
+        }
+
+        // Render itinerary
+        function renderItinerary() {
+            if (!currentItinerary) return;
+
+            // Show summary
+            const summaryDiv = document.getElementById('itinerarySummary');
+            const totalActivities = currentItinerary.days.reduce((sum, day) => sum + day.activities.length, 0);
+            
+            summaryDiv.innerHTML = `
+                <div class="itinerary-summary">
+                    <h3>${currentItinerary.name}</h3>
+                    <div class="summary-stats">
+                        <div class="stat-item">
+                            <div class="stat-number">${currentItinerary.days.length}</div>
+                            <div class="stat-label">Days</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">${totalActivities}</div>
+                            <div class="stat-label">Activities</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">${new Date(currentItinerary.startDate).toLocaleDateString('en-US', {month: 'short', day: 'numeric'})}</div>
+                            <div class="stat-label">Start</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">${new Date(currentItinerary.endDate).toLocaleDateString('en-US', {month: 'short', day: 'numeric'})}</div>
+                            <div class="stat-label">End</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Render days
+            const daysDiv = document.getElementById('itineraryDays');
+            daysDiv.innerHTML = currentItinerary.days.map(day => `
+                <div class="day-planner">
+                    <div class="day-header">
+                        <span class="day-title">Day ${day.dayNumber} - ${new Date(day.date).toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric'})}</span>
+                        <button class="add-activity-btn" onclick="toggleActivityForm(${day.dayNumber})">+ Add Activity</button>
+                    </div>
+                    
+                    <div class="activity-form" id="activityForm${day.dayNumber}">
+                        <input type="time" id="activityTime${day.dayNumber}" placeholder="Time">
+                        <input type="text" id="activityName${day.dayNumber}" placeholder="Activity name">
+                        <textarea id="activityDescription${day.dayNumber}" placeholder="Description (optional)"></textarea>
+                        <button class="submit-btn" onclick="addActivity(${day.dayNumber})">Save Activity</button>
+                    </div>
+
+                    <div class="activity-list" id="dayActivities${day.dayNumber}">
+                        ${day.activities.length === 0 ? '<p style="color: #999; text-align: center; padding: 20px;">No activities planned yet</p>' : 
+                        day.activities.map((activity, idx) => `
+                            <div class="activity-item">
+                                <button class="remove-activity-btn" onclick="removeActivity(${day.dayNumber}, ${idx})">×</button>
+                                <div class="activity-time">${activity.time}</div>
+                                <div><strong>${activity.name}</strong></div>
+                                ${activity.description ? `<div style="color: #666; margin-top: 5px;">${activity.description}</div>` : ''}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('saveItineraryBtn').style.display = 'block';
+        }
+
+        // Toggle activity form
+        function toggleActivityForm(dayNumber) {
+            const form = document.getElementById(`activityForm${dayNumber}`);
+            form.classList.toggle('active');
+        }
+
+        // Add activity to day
+        function addActivity(dayNumber) {
+            const time = document.getElementById(`activityTime${dayNumber}`).value;
+            const name = document.getElementById(`activityName${dayNumber}`).value;
+            const description = document.getElementById(`activityDescription${dayNumber}`).value;
+
+            if (!time || !name) {
+                alert('Please fill in time and activity name');
+                return;
+            }
+
+            const day = currentItinerary.days.find(d => d.dayNumber === dayNumber);
+            day.activities.push({
+                time: time,
+                name: name,
+                description: description
+            });
+
+            // Sort activities by time
+            day.activities.sort((a, b) => a.time.localeCompare(b.time));
+
+            // Clear form
+            document.getElementById(`activityTime${dayNumber}`).value = '';
+            document.getElementById(`activityName${dayNumber}`).value = '';
+            document.getElementById(`activityDescription${dayNumber}`).value = '';
+            
+            toggleActivityForm(dayNumber);
+            renderItinerary();
+        }
+
+        // Remove activity
+        function removeActivity(dayNumber, activityIndex) {
+            const day = currentItinerary.days.find(d => d.dayNumber === dayNumber);
+            day.activities.splice(activityIndex, 1);
+            renderItinerary();
+        }
+
+        // Add cultural experience to itinerary
+        function addToItinerary(activityName, type) {
+            if (!currentItinerary) {
+                alert('Please create an itinerary first in the Trip Planner tab!');
+                return;
+            }
+
+            // Switch to itinerary tab
+            document.querySelectorAll('.tab-btn')[2].click();
+
+            // Show message
+            setTimeout(() => {
+                alert(`"${activityName}" ready to add! Select a day and click "Add Activity" to schedule it.`);
+            }, 500);
+        }
+
+        // Save itinerary
+        function saveItinerary() {
+            if (!currentItinerary) return;
+
+            const existingIndex = itineraries.findIndex(it => it.id === currentItinerary.id);
+            if (existingIndex >= 0) {
+                itineraries[existingIndex] = currentItinerary;
+            } else {
+                itineraries.push(currentItinerary);
+            }
+
+            alert('✅ Itinerary saved successfully!');
+        }
+
+        // Search accommodations
+        function searchAccommodations() {
+            const location = document.getElementById('searchLocation').value.toLowerCase();
+            const type = document.getElementById('propertyType').value;
+            const maxPrice = document.getElementById('maxPrice').value;
+
+            let filtered = accommodations;
+
+            if (location) {
+                filtered = filtered.filter(acc => 
+                    acc.location.toLowerCase().includes(location) || 
+                    acc.name.toLowerCase().includes(location)
+                );
+            }
+
+            if (type) {
+                filtered = filtered.filter(acc => acc.type === type);
+            }
+
+            if (maxPrice) {
+                filtered = filtered.filter(acc => acc.price <= parseInt(maxPrice));
+            }
+
+            renderAccommodations(filtered);
+        }
+
+        // Switch tabs
+        function switchTab(tabName) {
+            const sections = document.querySelectorAll('.content-section');
+            sections.forEach(section => section.classList.remove('active'));
+            
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            
+            const sectionMap = {
+                'home': 'home',
+                'accommodations': 'accommodations',
+                'culture': 'culture-section',
+                'itinerary': 'itinerary-section',
+                'map': 'map-section',
+                'bookings': 'bookings-section'
+            };
+
+            document.getElementById(sectionMap[tabName]).classList.add('active');
+            event.target.classList.add('active');
+
+            if (tabName === 'map' && !map) {
+                initMap();
+            } else if (tabName === 'bookings') {
+                renderBookings();
+            }
+        }
+
+        // Initialize map
+        function initMap() {
+            map = L.map('map').setView([-1.2921, 36.8219], 7);
+            
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+
+            accommodations.forEach(acc => {
+                const marker = L.marker([acc.lat, acc.lng]).addTo(map);
+                marker.bindPopup(`
+                    <div class="map-marker-info">
+                        <h3>${acc.name}</h3>
+                        <p><strong>${acc.location}</strong></p>
+                        <p>${acc.price}/night</p>
+                        <button onclick="openBookingModal(${acc.id})" style="padding: 8px 16px; background: #667eea; color: white; border: none; border-radius: 5px; cursor: pointer; margin-top: 10px;">Book Now</button>
+                    </div>
+                `);
+                markers.push(marker);
+            });
+        }
+
+        // Open booking modal
+        function openBookingModal(accommodationId) {
+            document.getElementById('selectedAccommodation').value = accommodationId;
+            document.getElementById('bookingModal').classList.add('active');
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('bookingModal').classList.remove('active');
+            document.getElementById('bookingForm').reset();
+        }
+
+        // Submit booking
+        function submitBooking(e) {
+            e.preventDefault();
+            
+            const accommodationId = parseInt(document.getElementById('selectedAccommodation').value);
+            const accommodation = accommodations.find(acc => acc.id === accommodationId);
+            
+            const booking = {
+                id: Date.now(),
+                accommodationId: accommodationId,
+                accommodationName: accommodation.name,
+                guestName: document.getElementById('guestName').value,
+                guestEmail: document.getElementById('guestEmail').value,
+                guestPhone: document.getElementById('guestPhone').value,
+                checkIn: document.getElementById('checkIn').value,
+                checkOut: document.getElementById('checkOut').value,
+                numGuests: document.getElementById('numGuests').value,
+                specialRequests: document.getElementById('specialRequests').value,
+                price: accommodation.price,
+                status: 'Confirmed',
+                createdAt: new Date().toISOString()
+            };
+
+            bookings.push(booking);
+            saveBookings();
+            
+            closeModal();
+            
+            const successMsg = document.getElementById('successMessage');
+            successMsg.textContent = `✅ Booking confirmed! Your booking ID is #${booking.id}`;
+            successMsg.classList.add('show');
+            
+            setTimeout(() => {
+                document.querySelectorAll('.tab-btn')[4].click();
+            }, 1500);
+        }
+
+        // Render bookings
+        function renderBookings() {
+            const list = document.getElementById('bookingsList');
+            
+            if (bookings.length === 0) {
+                list.innerHTML = '<p style="text-align: center; color: #666; padding: 40px;">No bookings yet. Start exploring accommodations!</p>';
+                return;
+            }
+
+            list.innerHTML = bookings.map(booking => `
+                <div class="booking-item">
+                    <div class="booking-header">
+                        <span class="booking-id">Booking #${booking.id}</span>
+                        <span class="booking-status">${booking.status}</span>
+                    </div>
+                    <h3>${booking.accommodationName}</h3>
+                    <p><strong>Guest:</strong> ${booking.guestName}</p>
+                    <p><strong>Check-in:</strong> ${booking.checkIn} | <strong>Check-out:</strong> ${booking.checkOut}</p>
+                    <p><strong>Guests:</strong> ${booking.numGuests} | <strong>Price:</strong> ${booking.price}/night</p>
+                    ${booking.specialRequests ? `<p><strong>Special Requests:</strong> ${booking.specialRequests}</p>` : ''}
+                    <button class="cancel-btn" onclick="cancelBooking(${booking.id})">Cancel Booking</button>
+                </div>
+            `).join('');
+        }
+
+        // Cancel booking
+        function cancelBooking(bookingId) {
+            if (confirm('Are you sure you want to cancel this booking?')) {
+                bookings = bookings.filter(b => b.id !== bookingId);
+                saveBookings();
+                renderBookings();
+            }
+        }
+
+        // Save bookings to memory
+        function saveBookings() {
+            // In a real app, this would save to a backend
+        }
+
+        // Load bookings
+        function loadBookings() {
+            // In a real app, this would load from a backend
+        }
+
+        // Initialize app on load
+        init();
+    </script>
+</body>
+</html>
